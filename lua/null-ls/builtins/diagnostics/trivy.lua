@@ -15,7 +15,7 @@ local severities = {
 -- NOTE: (vkhitrin) custom logic to derive the directory name for trivy execution:
 -- * If buffer is inside a helm chart, attempt to set the directory to the directory
 --   containing Chart.yaml.
--- * Otherwise, set the directory to none-ls' '$DIRNAME'.
+-- * Otherwise, set the directory to the current buffer's parent directory.
 local trivy_working_dir = function(params)
     local filetype = vim.bo.filetype
     if filetype == "helm" then
@@ -45,7 +45,6 @@ return h.make_builtin({
         command = "trivy",
         timeout = 30000, -- Trivy can be slow, so increase timeout
         args = h.cache.by_bufnr(function(params)
-            print("cur cwd " .. params.cwd)
             local trivy_args = {
                 "config",
                 "--format",
