@@ -24,7 +24,7 @@ M.handler = function(method, original_params, handler)
     end
 
     if method == methods.lsp.FORMATTING or method == methods.lsp.RANGE_FORMATTING then
-        local bufnr = vim.uri_to_bufnr(original_params.textDocument.uri)
+        local bufnr = u.uri.to_buf(original_params.textDocument.uri)
 
         -- copy content and options to temp buffer
         local temp_bufnr = api.nvim_create_buf(false, true)

@@ -305,7 +305,7 @@ M.retry_add = function(bufnr, cb)
         if did_attach then
             -- send synthetic didOpen notification to regenerate diagnostics
             M.notify_client(methods.lsp.DID_OPEN, {
-                textDocument = { uri = vim.uri_from_bufnr(bufnr) },
+                textDocument = { uri = u.uri.from_buf(bufnr) },
             })
         end
         if cb then

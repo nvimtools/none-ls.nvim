@@ -1,6 +1,7 @@
 local stub = require("luassert.stub")
 
 local s = require("null-ls.state")
+local u = require("null-ls.utils")
 
 describe("state", function()
     local mock_client_id = 1234
@@ -78,18 +79,18 @@ describe("state", function()
     end)
 
     describe("cache", function()
-        stub(vim, "uri_from_bufnr")
+        stub(u.uri, "from_buf")
         stub(vim.api, "nvim_buf_is_loaded")
 
         local mock_bufnr, mock_cmd, mock_content = 54, "ls", "test.lua"
         local mock_uri = "file:///test.lua"
         before_each(function()
             vim.api.nvim_buf_is_loaded.returns(true)
-            vim.uri_from_bufnr.returns(mock_uri)
+            u.uri.from_buf.returns(mock_uri)
         end)
         after_each(function()
             vim.api.nvim_buf_is_loaded:clear()
-            vim.uri_from_bufnr:clear()
+            u.uri.from_buf:clear()
         end)
 
         describe("set_cache", function()
@@ -99,20 +100,20 @@ describe("state", function()
                 s.set_cache(mock_bufnr, mock_cmd, mock_content)
 
                 assert.stub(vim.api.nvim_buf_is_loaded).was_called_with(mock_bufnr)
-                assert.stub(vim.uri_from_bufnr).was_not_called()
+                assert.stub(u.uri.from_buf).was_not_called()
             end)
 
             it("should set state.cache when cache has not been set", function()
                 s.set_cache(mock_bufnr, mock_cmd, mock_content)
 
-                assert.stub(vim.uri_from_bufnr).was_called_with(mock_bufnr)
+                assert.stub(u.uri.from_buf).was_called_with(mock_bufnr)
                 assert.same(s.get().cache[mock_uri], { [mock_cmd] = mock_content })
             end)
 
             it("should set state.cache from command minus path", function()
                 s.set_cache(mock_bufnr, "/path/to/" .. mock_cmd, mock_content)
 
-                assert.stub(vim.uri_from_bufnr).was_called_with(mock_bufnr)
+                assert.stub(u.uri.from_buf).was_called_with(mock_bufnr)
                 assert.same(s.get().cache[mock_uri], { [mock_cmd] = mock_content })
             end)
 
@@ -132,14 +133,14 @@ describe("state", function()
                 local cached = s.get_cache(mock_bufnr, mock_cmd)
 
                 assert.stub(vim.api.nvim_buf_is_loaded).was_called_with(mock_bufnr)
-                assert.stub(vim.uri_from_bufnr).was_not_called()
+                assert.stub(u.uri.from_buf).was_not_called()
                 assert.equals(cached, nil)
             end)
 
             it("should return nil if cache for uri is not set", function()
                 local cached = s.get_cache(mock_bufnr, mock_cmd)
 
-                assert.stub(vim.uri_from_bufnr).was_called_with(mock_bufnr)
+                assert.stub(u.uri.from_buf).was_called_with(mock_bufnr)
                 assert.equals(cached, nil)
             end)
 

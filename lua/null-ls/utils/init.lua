@@ -404,4 +404,9 @@ M.escape = function(literal)
     return (literal:gsub(".", matches))
 end
 
+M.uri = vim.uri or {
+    from_buf = vim.uri_from_bufnr,
+    to_buf = vim.uri_to_bufnr,
+}
+
 return M
