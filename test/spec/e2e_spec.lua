@@ -19,7 +19,7 @@ local get_code_actions = function()
     return lsp.buf_request_sync(
         current_bufnr,
         methods.lsp.CODE_ACTION,
-        { textDocument = { uri = vim.uri_from_bufnr(current_bufnr) } }
+        { textDocument = { uri = u.uri.from_buf(current_bufnr) } }
     )
 end
 

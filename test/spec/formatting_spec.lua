@@ -22,7 +22,7 @@ describe("formatting", function()
 
     local api
     local mock_uri = "file:///mock-file"
-    local mock_bufnr, mock_client_id = vim.uri_to_bufnr(mock_uri), 999
+    local mock_bufnr, mock_client_id = u.uri.to_buf(mock_uri), 999
     local mock_temp_bufnr = 555
     local mock_params
     before_each(function()

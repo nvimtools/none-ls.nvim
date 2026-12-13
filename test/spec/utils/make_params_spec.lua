@@ -155,7 +155,7 @@ describe("make_params", function()
         it("should resolve bufnr from uri", function()
             local lsp_params = {
                 -- TODO: stub this out
-                textDocument = { uri = vim.uri_from_bufnr(vim.api.nvim_get_current_buf()) },
+                textDocument = { uri = u.uri.from_buf(vim.api.nvim_get_current_buf()) },
             }
 
             local params = u.make_params(lsp_params, mock_method)

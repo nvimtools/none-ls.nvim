@@ -146,7 +146,7 @@ M.handler = function(original_params)
     end
 
     local method, uri = original_params.method, original_params.textDocument.uri
-    local bufnr = vim.uri_to_bufnr(uri)
+    local bufnr = u.uri.to_buf(uri)
 
     if not vim.api.nvim_buf_is_valid(bufnr) then
         return

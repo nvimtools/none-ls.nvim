@@ -23,7 +23,7 @@ local resolve_bufnr = function(lsp_params)
 
     -- get from uri
     if lsp_params.textDocument and lsp_params.textDocument.uri then
-        return vim.uri_to_bufnr(lsp_params.textDocument.uri)
+        return u.uri.to_buf(lsp_params.textDocument.uri)
     end
 
     -- fallback

@@ -1,3 +1,5 @@
+local u = require("null-ls.utils")
+
 local api = vim.api
 
 local initial_state = {
@@ -47,7 +49,7 @@ M.set_cache = function(bufnr, cmd, content)
         return
     end
 
-    local uri = vim.uri_from_bufnr(bufnr)
+    local uri = u.uri.from_buf(bufnr)
     if not state.cache[uri] then
         state.cache[uri] = {}
     end
@@ -60,7 +62,7 @@ M.get_cache = function(bufnr, cmd)
         return
     end
 
-    local uri = vim.uri_from_bufnr(bufnr)
+    local uri = u.uri.from_buf(bufnr)
     return state.cache[uri] and state.cache[uri][vim.fn.fnamemodify(cmd, ":t")]
 end
 

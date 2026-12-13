@@ -16,7 +16,7 @@ describe("diagnostics", function()
         stub(s, "clear_cache")
         stub(u, "make_params")
         stub(generators, "run_registered")
-        stub(vim, "uri_to_bufnr")
+        stub(u.uri, "to_buf")
         stub(vim.api, "nvim_buf_is_valid")
 
         local mock_uri = "file:///mock-file"
@@ -38,7 +38,7 @@ describe("diagnostics", function()
             mock_generator.opts = {}
 
             u.make_params.returns(mock_params)
-            vim.uri_to_bufnr.returns(mock_bufnr)
+            u.uri.to_buf.returns(mock_bufnr)
             vim.api.nvim_buf_is_valid.returns(true)
         end)
 
@@ -48,7 +48,7 @@ describe("diagnostics", function()
             s.clear_cache:clear()
             generators.run_registered:clear()
             u.make_params:clear()
-            vim.uri_to_bufnr:clear()
+            u.uri.to_buf:clear()
             vim.api.nvim_buf_is_valid:clear()
 
             s.reset()
