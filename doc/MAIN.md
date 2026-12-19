@@ -288,9 +288,9 @@ my_source.generator = {
 
 ### Multi-file Generators
 
-If `generator.multiple_files` is `true`, the generator can return results for
-more than one file at a time. At the moment, null-ls supports multi-file
-generators for diagnostics (see below).
+Set `generator.multiple_files` to `true` for project-wide diagnostics or
+`"partial"` for a single entry file and its dependencies. See
+[HELPERS](./HELPERS.md#multiple_files) for how stale results are cleared.
 
 ### Generator Return Types
 
@@ -341,7 +341,7 @@ return {
 null-ls generates diagnostics in response to LSP notifications and publishes
 them via the `vim.diagnostic` API.
 
-When `generator.multiple_files` is true, specifying `filename` or `bufnr`
+When `generator.multiple_files` is enabled, specifying `filename` or `bufnr`
 publishes diagnostics to the specified buffer. Otherwise, null-ls publishes
 diagnostics to the buffer that triggered the LSP diagnostic (in most cases the
 active buffer).

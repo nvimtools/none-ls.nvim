@@ -97,20 +97,25 @@ local handle_single_file_diagnostics = function(namespace, diagnostics, bufnr)
     vim.diagnostic.set(namespace, bufnr, diagnostics)
 end
 
-local handle_multiple_file_diagnostics = function(namespace, diagnostics)
+local handle_multiple_file_diagnostics = function(namespace, diagnostics, origin)
     local by_bufnr = {}
     for _, diagnostic in ipairs(diagnostics) do
         if not diagnostic.bufnr then
             log:debug(string.format("received multiple-file diagnostic without bufnr: %s", vim.inspect(diagnostic)))
         else
+            if origin then
+                diagnostic._null_ls_origin = origin
+            end
             by_bufnr[diagnostic.bufnr] = by_bufnr[diagnostic.bufnr] or {}
             table.insert(by_bufnr[diagnostic.bufnr], diagnostic)
         end
     end
 
-    -- clear stale diagnostics
+    -- A partial run only covers the entry buffer and files it last reported.
     for _, old_diagnostic in ipairs(vim.diagnostic.get(nil, { namespace = namespace })) do
-        by_bufnr[old_diagnostic.bufnr] = by_bufnr[old_diagnostic.bufnr] or {}
+        if not origin or old_diagnostic.bufnr == origin or old_diagnostic._null_ls_origin == origin then
+            by_bufnr[old_diagnostic.bufnr] = by_bufnr[old_diagnostic.bufnr] or {}
+        end
     end
 
     for bufnr, bufnr_diagnostics in pairs(by_bufnr) do
@@ -121,7 +126,7 @@ end
 local handle_diagnostics = function(id, diagnostics, bufnr, multiple_files)
     local namespace = get_namespace(id)
     if multiple_files then
-        handle_multiple_file_diagnostics(namespace, diagnostics)
+        handle_multiple_file_diagnostics(namespace, diagnostics, multiple_files == "partial" and bufnr or nil)
     else
         handle_single_file_diagnostics(namespace, diagnostics, bufnr)
     end
