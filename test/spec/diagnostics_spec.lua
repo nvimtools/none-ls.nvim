@@ -189,6 +189,59 @@ describe("diagnostics", function()
                     end
                 end)
 
+                it("should ignore late partial results from before the entry file closed", function()
+                    mock_generator.multiple_files = "partial"
+                    local closed = vim.deepcopy(mock_params)
+                    closed.method = methods.lsp.DID_CLOSE
+                    diagnostics.handler(closed)
+
+                    vim.uri_to_bufnr.returns(mock_bufnr + 1)
+                    diagnostics.handler(mock_params)
+                    local imported = { bufnr = 91 }
+                    generators.run_registered.calls[2].refs[1].after_each({ imported }, mock_params, mock_generator)
+
+                    diagnostic_api.set:clear()
+                    vim.diagnostic.get.returns({ imported })
+                    after_each({}, mock_params, mock_generator)
+
+                    assert.stub(diagnostic_api.set).was_not_called()
+                end)
+
+                it("should clear stale import diagnostics after reopening the entry file", function()
+                    mock_generator.multiple_files = "partial"
+                    local imported = { bufnr = 91 }
+                    after_each({ imported }, mock_params, mock_generator)
+
+                    diagnostic_api.set:clear()
+                    vim.diagnostic.get.returns({ imported, { bufnr = 92 } })
+                    vim.uri_to_bufnr.returns(mock_bufnr + 1)
+                    diagnostics.handler(mock_params)
+                    generators.run_registered.calls[2].refs[1].after_each({}, mock_params, mock_generator)
+
+                    assert.stub(diagnostic_api.set).was_called(1)
+                    assert.stub(diagnostic_api.set).was_called_with(diagnostics.get_namespace(mock_source_id), 91, {})
+                end)
+
+                it("should only clear mypy results for the checked buffer and its previous imports", function()
+                    mock_generator.multiple_files = require("null-ls.builtins.diagnostics.mypy")._opts.multiple_files
+                    local ns = diagnostics.get_namespace(mock_source_id)
+                    local imported = { bufnr = 91, user_data = "import" }
+                    after_each({ imported }, mock_params, mock_generator)
+                    assert.equals("import", imported.user_data)
+
+                    diagnostic_api.set:clear()
+                    vim.diagnostic.get.returns({
+                        imported,
+                        { bufnr = mock_bufnr },
+                        { bufnr = 92 },
+                    })
+                    after_each({}, mock_params, mock_generator)
+
+                    assert.stub(diagnostic_api.set).was_called(2)
+                    assert.stub(diagnostic_api.set).was_called_with(ns, mock_bufnr, {})
+                    assert.stub(diagnostic_api.set).was_called_with(ns, imported.bufnr, {})
+                end)
+
                 it("should clear stale diagnostics", function()
                     local old_diagnostics = {
                         { bufnr = 9999 },

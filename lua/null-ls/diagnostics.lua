@@ -97,20 +97,25 @@ local handle_single_file_diagnostics = function(namespace, diagnostics, bufnr)
     vim.diagnostic.set(namespace, bufnr, diagnostics)
 end
 
-local handle_multiple_file_diagnostics = function(namespace, diagnostics)
+local handle_multiple_file_diagnostics = function(namespace, diagnostics, entry, origin)
     local by_bufnr = {}
     for _, diagnostic in ipairs(diagnostics) do
         if not diagnostic.bufnr then
             log:debug(string.format("received multiple-file diagnostic without bufnr: %s", vim.inspect(diagnostic)))
         else
+            if origin then
+                diagnostic._null_ls_origin = origin
+            end
             by_bufnr[diagnostic.bufnr] = by_bufnr[diagnostic.bufnr] or {}
             table.insert(by_bufnr[diagnostic.bufnr], diagnostic)
         end
     end
 
-    -- clear stale diagnostics
+    -- Keep the entry URI as the origin since reopening the file can change its buffer number.
     for _, old_diagnostic in ipairs(vim.diagnostic.get(nil, { namespace = namespace })) do
-        by_bufnr[old_diagnostic.bufnr] = by_bufnr[old_diagnostic.bufnr] or {}
+        if not origin or old_diagnostic.bufnr == entry or old_diagnostic._null_ls_origin == origin then
+            by_bufnr[old_diagnostic.bufnr] = by_bufnr[old_diagnostic.bufnr] or {}
+        end
     end
 
     for bufnr, bufnr_diagnostics in pairs(by_bufnr) do
@@ -118,10 +123,10 @@ local handle_multiple_file_diagnostics = function(namespace, diagnostics)
     end
 end
 
-local handle_diagnostics = function(id, diagnostics, bufnr, multiple_files)
+local handle_diagnostics = function(id, diagnostics, bufnr, multiple_files, uri)
     local namespace = get_namespace(id)
     if multiple_files then
-        handle_multiple_file_diagnostics(namespace, diagnostics)
+        handle_multiple_file_diagnostics(namespace, diagnostics, bufnr, multiple_files == "partial" and uri or nil)
     else
         handle_single_file_diagnostics(namespace, diagnostics, bufnr)
     end
@@ -171,6 +176,7 @@ M.handler = function(original_params)
 
     local params = u.make_params(original_params, methods.map[method])
     set_last_changedtick(changedtick, uri, method)
+    local ticks = changedticks_by_uri[uri]
 
     require("null-ls.generators").run_registered({
         filetype = params.ft,
@@ -182,6 +188,10 @@ M.handler = function(original_params)
                 return
             end
             local source_id, multiple_files = generator.source_id, generator.multiple_files
+            -- didClose resets the ticks even if the old buffer is still valid after a rename.
+            if multiple_files == "partial" and changedticks_by_uri[uri] ~= ticks then
+                return
+            end
             log:trace("received diagnostics from source " .. source_id)
             log:trace(vim.inspect(diagnostics))
 
@@ -190,7 +200,7 @@ M.handler = function(original_params)
                 return
             end
 
-            handle_diagnostics(source_id, diagnostics, bufnr, multiple_files)
+            handle_diagnostics(source_id, diagnostics, bufnr, multiple_files, uri)
         end,
     })
 end

@@ -41,7 +41,7 @@ helpers.generator_factory({
     from_stderr, -- boolean (optional)
     from_temp_file, -- boolean (optional)
     ignore_stderr, -- boolean (optional)
-    multiple_files, -- boolean (optional)
+    multiple_files, -- boolean or "partial" (optional)
     on_output, -- function
     runtime_condition, -- function (optional)
     timeout, -- number (optional)
@@ -196,6 +196,11 @@ If set, signals that the generator will return results that apply to more than
 one file. The null-ls diagnostics handler allows applying results to more than
 one file if this option is `true` and each diagnostic specifies a `bufnr` or
 `filename` specifying the file to which the diagnostic applies.
+
+Use `"partial"` for commands that check a single entry file but can also report
+diagnostics in other files, such as imports. Each run updates the files it
+reports and clears stale diagnostics for the entry file and files last reported
+by that entry. Use `true` for a complete project-wide result.
 
 ### on_output
 
