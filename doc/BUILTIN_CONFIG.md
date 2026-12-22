@@ -105,7 +105,7 @@ local sources = {
 ```
 
 null-ls is always inactive in non-file buffers (e.g. file trees and finders) so
-theres's no need to specify them.
+there's no need to specify them.
 
 ### Arguments
 
